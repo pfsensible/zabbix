@@ -10,27 +10,49 @@ import base64
 import re
 from ansible_collections.pfsensible.core.plugins.module_utils.module_base import PFSenseModuleBase
 
+# The defaults of the web GUI, for the options omitted when the module creates the configuration
+ZABBIX_AGENT_CREATE_DEFAULTS = dict(
+    serveractive='',
+    listenip='0.0.0.0',
+    listenport=10050,
+    refreshactchecks=120,
+    timeout=3,
+    buffersend=5,
+    buffersize=100,
+    startagents=3,
+    tlsconnect='unencrypted',
+    tlsaccept=['unencrypted'],
+    tlscafile='none',
+    tlscaso=False,
+    tlscrlfile='none',
+    tlscertfile='none',
+    tlspskidentity='',
+    tlspskfile='',
+    userparams='',
+    enabled=False,
+)
+
 ZABBIX_AGENT_ARGUMENT_SPEC = dict(
     hostname=dict(required=True, type='str'),
     server=dict(required=True, type='str'),
     serveractive=dict(type='str'),
-    listenip=dict(type='str', default='0.0.0.0'),
-    listenport=dict(type='int', default=10050),
-    refreshactchecks=dict(type='int', default=120),
-    timeout=dict(type='int', default=3),
-    buffersend=dict(type='int', default=5),
-    buffersize=dict(type='int', default=100),
-    startagents=dict(type='int', default=3),
-    tlsconnect=dict(default='unencrypted', choices=['unencrypted', 'psk', 'cert']),
-    tlsaccept=dict(type='list', default=['unencrypted'], choices=['unencrypted', 'psk', 'cert'], elements='str'),
-    tlscafile=dict(type='str', default='none'),
-    tlscaso=dict(type='bool', default=False),
-    tlscrlfile=dict(type='str', default='none'),
-    tlscertfile=dict(type='str', default='none'),
-    tlspskidentity=dict(type='str', default=''),
-    tlspskfile=dict(type='str', default='', no_log=True),
-    userparams=dict(type='str', default=''),
-    enabled=dict(type='bool', default=False),
+    listenip=dict(type='str'),
+    listenport=dict(type='int'),
+    refreshactchecks=dict(type='int'),
+    timeout=dict(type='int'),
+    buffersend=dict(type='int'),
+    buffersize=dict(type='int'),
+    startagents=dict(type='int'),
+    tlsconnect=dict(choices=['unencrypted', 'psk', 'cert']),
+    tlsaccept=dict(type='list', choices=['unencrypted', 'psk', 'cert'], elements='str'),
+    tlscafile=dict(type='str'),
+    tlscaso=dict(type='bool'),
+    tlscrlfile=dict(type='str'),
+    tlscertfile=dict(type='str'),
+    tlspskidentity=dict(type='str'),
+    tlspskfile=dict(type='str'),
+    userparams=dict(type='str'),
+    enabled=dict(type='bool'),
 )
 
 # What Ansible shows in place of a no_log value
@@ -73,8 +95,21 @@ class PFSenseZabbixAgentModule(PFSenseModuleBase):
     #
     def _params_to_obj(self):
         """ return a dict from module params """
-        obj = dict()
+        self.target_elt = self._find_target()
+        config_elt = self.target_elt.find('config') if self.target_elt is not None else None
+        if config_elt is None:
+            # A new configuration gets the defaults of the web GUI
+            obj = dict()
+            for key, value in ZABBIX_AGENT_CREATE_DEFAULTS.items():
+                if self.params[key] is None:
+                    self.params[key] = value
+        else:
+            # Omitted options keep their stored value
+            obj = self.pfsense.element_to_dict(config_elt)
+
         for key in self.params.keys():
+            if self.params[key] is None:
+                continue
             if key == 'enabled':
                 self._get_ansible_param_bool(obj, key, fname='agentenabled', value='on', force=True)
             elif key == 'tlsaccept':
@@ -91,7 +126,7 @@ class PFSenseZabbixAgentModule(PFSenseModuleBase):
     def _validate_params(self):
         """ do some extra checks on input parameters """
         for key in ['tlscafile', 'tlscertfile', 'tlscrlfile']:
-            if self.params[key] != 'none':
+            if self.params[key] not in (None, 'none'):
                 elt = re.sub(r'tls(.*)file', r'\1', key)
                 refid = self.pfsense.get_refid(elt, self.params[key])
                 if refid is None:

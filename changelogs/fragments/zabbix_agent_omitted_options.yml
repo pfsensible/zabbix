@@ -1,0 +1,2 @@
+minor_changes:
+  - pfsense_zabbix_agent - omitted options keep their current value instead of being reset to the module defaults, which now only apply when the module creates the configuration.

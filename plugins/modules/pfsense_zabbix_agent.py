@@ -14,6 +14,7 @@ module: pfsense_zabbix_agent
 short_description: Manage pfSense zabbix-agent configuration
 description:
   - Manage pfSense zabbix-agent configuration.
+  - Omitted options preserve existing settings. When the module creates the configuration, they get the defaults of the web GUI.
 version_added: "0.1.0"
 author: "Orion Poplawski (@opoplawski)"
 options:
@@ -30,91 +31,76 @@ options:
     required: false
     type: str
   listenip:
-    description: The IP address for the agent to listen on.
+    description: The IP address for the agent to listen on. V(0.0.0.0) for a new configuration.
     required: false
-    default: 0.0.0.0
     type: str
   listenport:
-    description: The port for the agent to listen on.
+    description: The port for the agent to listen on. V(10050) for a new configuration.
     required: false
-    default: 10050
     type: int
   refreshactchecks:
-    description: The agent will refresh list of active checks once per this number of seconds.
+    description: The agent will refresh list of active checks once per this number of seconds. V(120) for a new configuration.
     required: false
-    default: 120
     type: int
   timeout:
-    description: Do not spend more than this many seconds on getting requested value.
+    description: Do not spend more than this many seconds on getting requested value. V(3) for a new configuration.
     required: false
-    default: 3
     type: int
   buffersend:
-    description: Do not keep data longer than this many seconds in buffer.
+    description: Do not keep data longer than this many seconds in buffer. V(5) for a new configuration.
     required: false
-    default: 5
     type: int
   buffersize:
-    description: Maximum number of values in the memory buffer. The agent will send all collected data to Zabbix server or proxy if the buffer is full.
+    description:
+      - Maximum number of values in the memory buffer. The agent will send all collected data to Zabbix server or proxy if the buffer is full.
+      - V(100) for a new configuration.
     required: false
-    default: 100
     type: int
   startagents:
-    description: Number of pre-forked instances of zabbix_agentd that process passive checks.
+    description: Number of pre-forked instances of zabbix_agentd that process passive checks. V(3) for a new configuration.
     required: false
-    default: 3
     type: int
   tlsconnect:
-    description: How the agent should connect to server or proxy. Used for active checks.
+    description: How the agent should connect to server or proxy. Used for active checks. V(unencrypted) for a new configuration.
     required: false
     choices: ['unencrypted', 'psk', 'cert']
-    default: unencrypted
     type: str
   tlsaccept:
-    description: What incoming connections to accept.
+    description: What incoming connections to accept. V(unencrypted) for a new configuration.
     required: false
     choices: ['unencrypted', 'psk', 'cert']
-    default: [unencrypted]
     type: list
     elements: str
   tlscafile:
-    description: Top-level CA certificate for peer certificate verification.
+    description: Top-level CA certificate for peer certificate verification. V(none) for a new configuration.
     required: false
-    default: none
     type: str
   tlscaso:
-    description: Use the CA certificate list from the operating system.
+    description: Use the CA certificate list from the operating system. V(false) for a new configuration.
     required: false
-    default: false
     type: bool
   tlscrlfile:
-    description: Certificate revocation list.
+    description: Certificate revocation list. V(none) for a new configuration.
     required: false
-    default: none
     type: str
   tlscertfile:
-    description: Agent certificate.
+    description: Agent certificate. V(none) for a new configuration.
     required: false
-    default: none
     type: str
   tlspskidentity:
     description: Unique, case sensitive string used to identify the pre-shared key.
     required: false
-    default: ''
     type: str
   tlspskfile:
     description: Pre-shared key. It is not shown in the output, nor in the diff.
     required: false
-    default: ''
     type: str
   userparams:
     description: User parameters
     required: false
-    default: ''
     type: str
   enabled:
-    description: Enable or disable zabbix-agent.
-    default: false
+    description: Enable or disable zabbix-agent. V(false) for a new configuration.
     type: bool
 notes:
 requirements:
