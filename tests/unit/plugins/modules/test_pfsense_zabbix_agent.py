@@ -85,6 +85,7 @@ class TestPFSenseZabbixAgentModule(TestPFSenseModule):
         settings = self.settings()
         self.assertEqual((settings['agentenabled'], settings['listenport'], settings['tlsaccept']), ('on', '10051', 'unencrypted,psk'))
         self.assertEqual((settings['listenip'], settings['timeout']), ('0.0.0.0', '3'))
+        self.run_module(enabled=True, listenport=10051, tlsaccept=['unencrypted', 'psk'])
 
     def test_userparams_of_the_web_gui(self):
         # The lines of a YAML block: LF line ends, and one after the last line
