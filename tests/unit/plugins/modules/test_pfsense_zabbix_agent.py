@@ -86,6 +86,16 @@ class TestPFSenseZabbixAgentModule(TestPFSenseModule):
         self.assertEqual((settings['agentenabled'], settings['listenport'], settings['tlsaccept']), ('on', '10051', 'unencrypted,psk'))
         self.assertEqual((settings['listenip'], settings['timeout']), ('0.0.0.0', '3'))
 
+    def test_userparams_of_the_web_gui(self):
+        # The lines of a YAML block: LF line ends, and one after the last line
+        self.run_module(userparams=USERPARAMS.replace('\r\n', '\n') + '\n')
+        self.assertEqual(self.settings()['userparams'], b64(USERPARAMS))
+
+    def test_userparams_line_ends(self):
+        self.run_module(changed=True, userparams='  UserParameter=a,echo a\nUserParameter=b,echo b\rUserParameter=c,echo c\r\n\n')
+        self.assertEqual(self.settings()['userparams'], b64('UserParameter=a,echo a\r\nUserParameter=b,echo b\r\nUserParameter=c,echo c'))
+        self.run_module(userparams='UserParameter=a,echo a\r\nUserParameter=b,echo b\r\nUserParameter=c,echo c')
+
     def test_check_mode(self):
         self.run_module(changed=True, timeout=3, _ansible_check_mode=True)
         self.assertEqual(self.settings(), SETTINGS)

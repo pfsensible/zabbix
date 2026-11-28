@@ -117,7 +117,9 @@ class PFSenseZabbixAgentModule(PFSenseModuleBase):
             elif key == 'tlscaso':
                 self._get_ansible_param_bool(obj, key, value='on', force=True)
             elif key == 'userparams':
-                obj['userparams'] = base64.b64encode(self.params[key].encode()).decode()
+                # Store the text as the web GUI does: trimmed, with the CRLF line ends a browser sends for a textarea
+                userparams = re.sub(r'\r\n|\r|\n', '\r\n', self.params[key]).strip(' \t\n\r\0\x0b')
+                obj['userparams'] = base64.b64encode(userparams.encode()).decode()
             else:
                 self._get_ansible_param(obj, key)
 

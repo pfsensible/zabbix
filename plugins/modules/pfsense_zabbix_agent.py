@@ -96,7 +96,9 @@ options:
     required: false
     type: str
   userparams:
-    description: User parameters
+    description:
+      - User parameters, one per line.
+      - As the web GUI does, the text is stored with CRLF line ends and without the whitespace at its start and end.
     required: false
     type: str
   enabled:
