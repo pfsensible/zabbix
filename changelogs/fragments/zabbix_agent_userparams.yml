@@ -1,0 +1,2 @@
+bugfixes:
+  - pfsense_zabbix_agent - store ``userparams`` as the web GUI does, with CRLF line ends and without the whitespace at its start and end. Lines joined with LF no longer change the user parameters saved in the web GUI.
