@@ -1,2 +1,0 @@
-minor_changes:
-  - pfsense_zabbix_agent - omitted options keep their current value instead of being reset to the module defaults, which now only apply when the module creates the configuration. A task that relied on an omitted option to reset it, for example to disable the agent or remove ``userparams``, must now set it.
