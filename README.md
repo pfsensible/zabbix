@@ -4,6 +4,8 @@ This is a set of modules to allow you to configure Zabbix on pfSense firewalls w
 
 ## Installation using ansible galaxy
 
+This collection requires ansible-core 2.14 or later.
+
 To install:
 
 ```
@@ -67,7 +69,7 @@ but so far no problems with that have been noted.
 
 ## Writing new modules
 
-See [GENERATING_MODULES](https://github.com/pfsensible/core/blob/master/GENERATING_MODULES.md) for instructions on how to use the
+See [GENERATING_MODULES](https://github.com/pfsensible/core/blob/main/GENERATING_MODULES.md) for instructions on how to use the
 pfensible-generate-module script to automate the task writing basic pfsensible modules.
 
 ## License
