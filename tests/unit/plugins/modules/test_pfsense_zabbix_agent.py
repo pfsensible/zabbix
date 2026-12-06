@@ -5,12 +5,17 @@ from __future__ import absolute_import, division, print_function
 __metaclass__ = type
 
 import base64
+import os
 import xml.etree.ElementTree as ET
+from unittest.mock import patch
 
 from ansible_collections.community.internal_test_tools.tests.unit.plugins.modules.utils import set_module_args
 from ansible_collections.pfsensible.zabbix.plugins.modules import pfsense_zabbix_agent
-# The test harness of pfsensible.core (its source tree: the built collection does not ship tests)
+from ansible_collections.pfsensible.core.plugins.module_utils.pfsense import PFSenseModule
 from ansible_collections.pfsensible.core.tests.unit.plugins.modules.pfsense_module import TestPFSenseModule
+
+
+parse_xml = ET.parse
 
 
 def b64(text):
@@ -34,7 +39,17 @@ class TestPFSenseZabbixAgentModule(TestPFSenseModule):
 
     def setUp(self):
         super(TestPFSenseZabbixAgentModule, self).setUp()
+        if hasattr(self, "mock_parse"):
+            # Core 0.7.2 mocks the XML parser. Route reads and writes to the test config.
+            os.close(self.mkstemp.return_value[0])
+            self.parse.side_effect = lambda path: parse_xml(self.tmp_file)
+            write_config = patch.object(PFSenseModule, "write_config", autospec=True, side_effect=self.save_config)
+            write_config.start()
+            self.addCleanup(write_config.stop)
         self.write_config(SETTINGS)
+
+    def save_config(self, helper, *args, **kwargs):
+        helper.tree.write(self.tmp_file, encoding="utf-8", short_empty_elements=False)
 
     def run_module(self, changed=False, **params):
         with set_module_args(dict(hostname='fw1', server='192.0.2.10', **params)):
